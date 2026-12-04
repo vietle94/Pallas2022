@@ -77,7 +77,7 @@ if mask.any():
     # Plot best-fit line across the same span as 1:1
     x_fit = np.array([0, 2500])
     y_fit = m * x_fit + b
-    label = f"y = {m:.3g}x {b:.3g}\n$R^2$ = {r2:.2f}; {p_text}"
+    label = f"y = {m:.3g}x + {b:.3g}\n$R^2$ = {r2:.2f}; {p_text}"
     ax.plot(x_fit, y_fit, '-', color='tab:red', label=label)
 
     ax.legend(loc='upper left', framealpha=0.8, fancybox=True)

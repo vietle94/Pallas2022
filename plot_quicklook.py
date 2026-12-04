@@ -62,7 +62,7 @@ def plot_quicklook(df):
                               grp_avg[[x for x in df.columns if '_mcda (dN/dlogDp)' in x]].T,
                               norm=LogNorm(vmax=10, vmin=0.01))
     ax['mcda'].set_yscale('log')
-    ax['mcda'].set_ylabel(r'Size ($\mu m$)')
+    ax['mcda'].set_ylabel(r'Diameter ($\mu m$)')
     cbar = fig.colorbar(p, ax=ax['mcda'])
     cbar.ax.set_ylabel(r'dN/dlogDp ($\mathrm{cm}^{-3}$)', rotation=90)
 
@@ -72,7 +72,7 @@ def plot_quicklook(df):
                              norm=LogNorm(vmax=1e3, vmin=0.1))
     ax['pops'].set_yscale('log')
     ax['pops'].set_xlim(ax['mcda'].get_xlim())
-    ax['pops'].set_ylabel(r'Size ($\mu m$)')
+    ax['pops'].set_ylabel(r'Diameter ($\mu m$)')
     cbar = fig.colorbar(p, ax=ax['pops'])
     cbar.ax.set_ylabel(r'dN/dlogDp ($\mathrm{cm}^{-3}$)', rotation=90)
 

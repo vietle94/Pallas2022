@@ -184,7 +184,7 @@ fig.colorbar(p, ax=ax, orientation='horizontal', label=r'dN/dlogDp ($\mathrm{cm}
 ax[0, 0].set_ylabel(r'LWC ($\mathrm{g\,m}^{-3}$)')
 ax[1, 0].set_ylabel(r'MVD ($\mu\mathrm{m}$)')
 ax[2, 0].set_ylabel(r'ED ($\mu\mathrm{m}$)')
-ax[3, 0].set_ylabel(r'Size ($\mu\mathrm{m}$)')
+ax[3, 0].set_ylabel(r'Diameter ($\mu\mathrm{m}$)')
 
 fig.savefig(r"C:\Users\le\OneDrive - Ilmatieteen laitos\My_articles\2024\Pallas/cloud_properties_ts.png", dpi=600,
             bbox_inches='tight')

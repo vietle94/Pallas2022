@@ -1,6 +1,8 @@
 import pandas as pd
 import glob
 import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+from matplotlib.patches import ConnectionPatch
 import numpy as np
 import json
 import string
@@ -112,8 +114,8 @@ for n, ax_ in enumerate(ax.flatten()):
         transform=ax_.transAxes,
         size=12,
     )
-fig.savefig(rf"C:\Users\le\OneDrive - Ilmatieteen laitos\PaCE_2022\ESSD special issue\Viet_et_al_2025\Ver2\Editor_reply/cpc_pops_mcda_{save_date}.png",
-            dpi=300, bbox_inches='tight')
+# fig.savefig(rf"C:\Users\le\OneDrive - Ilmatieteen laitos\PaCE_2022\ESSD special issue\Viet_et_al_2025\Ver2\Editor_reply/cpc_pops_mcda_{save_date}.png",
+#             dpi=300, bbox_inches='tight')
 
 # # %%
 # fig, ax = plt.subplots(3, 1, sharex=True, figsize=(9, 6), constrained_layout=True)
@@ -151,25 +153,75 @@ fig.savefig(rf"C:\Users\le\OneDrive - Ilmatieteen laitos\PaCE_2022\ESSD special 
 # fig.savefig(rf"C:\Users\le\OneDrive - Ilmatieteen laitos\PaCE_2022\ESSD special issue\Viet_et_al_2025\Ver2\Editor_reply/cpc_pops_mcda_zoomed_{save_date}.png", dpi=300, bbox_inches='tight')
 
 # %%
-fig, ax = plt.subplots(figsize=(9, 3), constrained_layout=True)
-
-
-# ax[2].plot(df['datetime (utc)'], cda_overlap, '.', label='mCDA')
-# ax[2].plot(df['datetime (utc)'], df['N_conc_cpc (cm-3)'], '.', label='CPC')
-# ax[2].plot(df['datetime (utc)'], pops_overlap, '.', label='POPS')
-ax.plot(df['datetime (utc)'], df['N_conc_cpc (cm-3)'], '.', label='CPC')
-ax.plot(df['datetime (utc)'], df['N_conc_pops (cm-3)'], '.', label='POPS')
-ax.plot(df['datetime (utc)'], 
+# aps = pd.read_csv(r"C:\Users\le\Downloads\aps_tot_PaCE2022 (1)/FMI.APS.b1.20220922.csv")
+aps = pd.read_csv(r"C:\Users\le\Downloads\aps_tot_PaCE2022 (1)/FMI.APS.b1.20220920.csv")
+aps['datetime'] = pd.to_datetime(aps['datetime'])
+aps.set_index('datetime', inplace=True)
+fine = aps[aps.columns[1:12]].sum(axis=1)
+coarse = aps[aps.columns[12:-2]].sum(axis=1)
+ratio = fine / coarse
+# %%
+fig, ax = plt.subplots(2, 1, figsize=(9, 6), constrained_layout=True)
+ax[0].plot(df['datetime (utc)'], df['N_conc_cpc (cm-3)'], '.', label='CPC')
+ax[0].plot(df['datetime (utc)'], df['N_conc_pops (cm-3)'], '.', label='POPS')
+ax[0].plot(df['datetime (utc)'], 
     df[[x for x in df.columns if '_mcda (cm-3)' in x and 'Nd' not in x]].sum(axis=1), '.', label='mCDA')
-ax.set_ylabel(r'N (cm$^{-3}$)')
-ax.set_yscale('log')
-ax.set_ylim(1e-2, 4e3)
-ax.legend(loc='lower right')
-ax.set_xlabel('Time (Hour, UTC)')
-ax.grid()
-ax.xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter('%H:%M'))
+ax[0].set_ylabel(r'N (cm$^{-3}$)')
+ax[0].set_yscale('log')
+ax[0].set_ylim(1e-2, 4e3)
+ax[0].legend(loc='lower right')
+ax[0].set_xlabel('Time (Hour, UTC)')
+ax[0].grid()
+ax[0].xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter('%H:%M'))
 # ax[0].set_xlim(pd.Timestamp('2022-09-22 09:00'), pd.Timestamp('2022-09-22 09:10'))
-ax.set_xlim(pd.Timestamp('2022-09-20 08:00'), pd.Timestamp('2022-09-20 08:10'))
+ax[0].set_xlim(pd.Timestamp('2022-09-20 08:00'), pd.Timestamp('2022-09-20 08:10'))
+
+ax[1].plot(ratio.index, ratio, '.')
+ax[1].set_ylabel('Fine-to-coarse mode ratio')
+ax[1].set_xlabel('Time (Hour, UTC)')
+ax[1].grid()
+ax[1].xaxis.set_major_formatter(plt.matplotlib.dates.DateFormatter('%H:%M'))
+# ax[1].set_xlim(pd.Timestamp('2022-09-22 08:00'), pd.Timestamp('2022-09-22 10:00'))
+ax[1].set_xlim(pd.Timestamp('2022-09-20 07:00'), pd.Timestamp('2022-09-20 09:00'))
+
+ax[1].set_ylim(0, 10)
+
+for n, ax_ in enumerate(ax):
+    ax_.text(
+        0.01,
+        0.98,
+        f'{string.ascii_lowercase[n]})',
+        transform=ax_.transAxes,
+        va='top',
+        ha='left',
+        size=12,
+    )
+
+# span_start = pd.Timestamp('2022-09-22 09:00')
+# span_end = pd.Timestamp('2022-09-22 09:10')
+span_start = pd.Timestamp('2022-09-20 08:00')
+span_end = pd.Timestamp('2022-09-20 08:10')
+ax[1].axvspan(span_start, span_end, color='gray', alpha=0.5)
+
+# Connect the highlighted time window to the zoomed subplot above.
+for x in [span_start, span_end]:
+    x_num = mdates.date2num(pd.Timestamp(x).to_pydatetime())
+    connector = ConnectionPatch(
+        xyA=(x_num, 1),
+        xyB=(x_num, 0),
+        coordsA=ax[1].get_xaxis_transform(),
+        coordsB=ax[0].get_xaxis_transform(),
+        color='gray',
+        linestyle='--',
+        linewidth=1,
+        alpha=0.9,
+        zorder=-10,
+    )
+    fig.add_artist(connector)
+
+    # Keep labels above figure-level connector lines.
+    ax[0].xaxis.label.set_zorder(20)
+    ax[1].xaxis.label.set_zorder(20)
 fig.savefig(rf"C:\Users\le\OneDrive - Ilmatieteen laitos\PaCE_2022\ESSD special issue\Viet_et_al_2025\Ver2\Editor_reply/cpc_pops_mcda_zoomed_{save_date}.png", dpi=300, bbox_inches='tight')
 
 # %%
